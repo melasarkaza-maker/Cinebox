@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">CineBox</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_search">Cari</string>
+    <string name="nav_library">Koleksi</string>
+    <string name="nav_settings">Koneksi</string>
+    <string name="action_play_now">Putar Sekarang</string>
+    <string name="action_add_watchlist">Daftar Saya</string>
+    <string name="action_in_watchlist">Tersimpan</string>
+    <string name="action_retry">Coba Lagi</string>
+    <string name="action_sign_in_google">Masuk dengan Google</string>
+    <string name="action_sign_out">Keluar Akun</string>
+    <string name="error_network_generic">Gagal terhubung ke server MovieBox.</string>
+</resources>

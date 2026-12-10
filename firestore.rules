@@ -1,0 +1,128 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidWatchlistItem(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.subjectId is string &&
+             data.subjectId.size() >= 1 &&
+             data.subjectId.size() <= 64 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 200 &&
+             data.subjectType is int &&
+             (data.subjectType == 1 || data.subjectType == 2) &&
+             isOptionalString(data, 'posterUrl', 600) &&
+             isOptionalString(data, 'backdropUrl', 600) &&
+             isOptionalString(data, 'releaseYear', 20) &&
+             isOptionalString(data, 'detailPath', 300) &&
+             isOptionalString(data, 'genreLabel', 120) &&
+             (!('rating' in data) || data.rating == null || (data.rating is number && data.rating >= 0 && data.rating <= 10)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidWatchProgress(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.subjectId is string &&
+             data.subjectId.size() >= 1 &&
+             data.subjectId.size() <= 64 &&
+             data.title is string &&
+             data.title.size() >= 1 &&
+             data.title.size() <= 200 &&
+             data.subjectType is int &&
+             (data.subjectType == 1 || data.subjectType == 2) &&
+             data.seasonNumber is int &&
+             data.seasonNumber >= 0 &&
+             data.seasonNumber <= 200 &&
+             data.episodeNumber is int &&
+             data.episodeNumber >= 0 &&
+             data.episodeNumber <= 5000 &&
+             data.positionMs is int &&
+             data.positionMs >= 0 &&
+             data.durationMs is int &&
+             data.durationMs >= 0 &&
+             isOptionalString(data, 'posterUrl', 600) &&
+             isOptionalString(data, 'backdropUrl', 600) &&
+             isOptionalString(data, 'episodeTitle', 200) &&
+             isOptionalString(data, 'detailPath', 300) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/watchlist/{itemId} {
+      allow get: if isOwner(userId) && isValidId(itemId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       incoming().keys().hasAll(['userId', 'subjectId', 'title', 'subjectType', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'subjectId', 'title', 'posterUrl', 'backdropUrl', 'subjectType', 'releaseYear', 'rating', 'detailPath', 'genreLabel', 'createdAt', 'updatedAt']) &&
+                       isValidWatchlistItem(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(itemId) &&
+                       isValidWatchlistItem(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().subjectId == existing().subjectId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'posterUrl', 'backdropUrl', 'subjectType', 'releaseYear', 'rating', 'detailPath', 'genreLabel', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(itemId);
+    }
+
+    match /users/{userId}/watch_history/{historyId} {
+      allow get: if isOwner(userId) && isValidId(historyId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(historyId) &&
+                       incoming().keys().hasAll(['userId', 'subjectId', 'title', 'subjectType', 'seasonNumber', 'episodeNumber', 'positionMs', 'durationMs', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'subjectId', 'title', 'posterUrl', 'backdropUrl', 'subjectType', 'seasonNumber', 'episodeNumber', 'episodeTitle', 'positionMs', 'durationMs', 'detailPath', 'createdAt', 'updatedAt']) &&
+                       isValidWatchProgress(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(historyId) &&
+                       isValidWatchProgress(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().subjectId == existing().subjectId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'posterUrl', 'backdropUrl', 'subjectType', 'seasonNumber', 'episodeNumber', 'episodeTitle', 'positionMs', 'durationMs', 'detailPath', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(historyId);
+    }
+  }
+}

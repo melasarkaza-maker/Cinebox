@@ -1,0 +1,6 @@
+{
+  "name": "CineBox",
+  "description": "Aplikasi streaming film dan serial TV yang terhubung dengan MovieBox streaming, lengkap dengan pemutar video adaptif dan daftar tonton tersinkronisasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

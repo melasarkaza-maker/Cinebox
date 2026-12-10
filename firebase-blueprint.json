@@ -1,0 +1,142 @@
+{
+  "entities": {
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "A movie or series saved to a user's MovieBox watchlist.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the list owner."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "MovieBox subject identifier."
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the movie or TV series."
+        },
+        "posterUrl": {
+          "type": "string",
+          "description": "Poster artwork URL."
+        },
+        "backdropUrl": {
+          "type": "string",
+          "description": "Wide backdrop artwork URL."
+        },
+        "subjectType": {
+          "type": "integer",
+          "description": "Media type: 1 for Movie, 2 for Series."
+        },
+        "releaseYear": {
+          "type": "string",
+          "description": "Release year string."
+        },
+        "rating": {
+          "type": "number",
+          "description": "IMDb/MovieBox rating score from 0 to 10."
+        },
+        "detailPath": {
+          "type": "string",
+          "description": "MovieBox H5 detail slug path."
+        },
+        "genreLabel": {
+          "type": "string",
+          "description": "Comma-separated genre tags."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when saved (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "subjectId", "title", "subjectType", "createdAt", "updatedAt"]
+    },
+    "WatchProgress": {
+      "title": "WatchProgress",
+      "description": "Playback progress and resume state for a movie or episode.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase UID of the viewer."
+        },
+        "subjectId": {
+          "type": "string",
+          "description": "MovieBox subject identifier."
+        },
+        "title": {
+          "type": "string",
+          "description": "Movie or series title."
+        },
+        "posterUrl": {
+          "type": "string",
+          "description": "Poster artwork URL."
+        },
+        "backdropUrl": {
+          "type": "string",
+          "description": "Wide backdrop artwork URL."
+        },
+        "subjectType": {
+          "type": "integer",
+          "description": "Media type: 1 for Movie, 2 for Series."
+        },
+        "seasonNumber": {
+          "type": "integer",
+          "description": "Season number (0 for movies)."
+        },
+        "episodeNumber": {
+          "type": "integer",
+          "description": "Episode number (0 for movies)."
+        },
+        "episodeTitle": {
+          "type": "string",
+          "description": "Optional episode title."
+        },
+        "positionMs": {
+          "type": "integer",
+          "description": "Last playback position in milliseconds."
+        },
+        "durationMs": {
+          "type": "integer",
+          "description": "Total duration in milliseconds."
+        },
+        "detailPath": {
+          "type": "string",
+          "description": "MovieBox H5 detail slug path."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (clients must submit FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated (clients must submit FieldValue.serverTimestamp())."
+        }
+      },
+      "required": ["userId", "subjectId", "title", "subjectType", "seasonNumber", "episodeNumber", "positionMs", "durationMs", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/watchlist/{itemId}": {
+      "schema": {
+        "$ref": "#/entities/WatchlistItem"
+      },
+      "description": "Per-user saved MovieBox watchlist items."
+    },
+    "/users/{userId}/watch_history/{historyId}": {
+      "schema": {
+        "$ref": "#/entities/WatchProgress"
+      },
+      "description": "Per-user playback resume positions and watch history."
+    }
+  }
+}
